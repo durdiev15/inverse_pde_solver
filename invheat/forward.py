@@ -56,11 +56,12 @@ def forward_solve(
     s_act: slice,
     g_left: Optional[np.ndarray] = None,
     g_right: Optional[np.ndarray] = None,
+    qx_act: Optional[np.ndarray] = None,
 ) -> np.ndarray:
-    """Solve D_t^{(k)} u - kappa u_xx + q(t) u = F(x, t) + f(t) g(x) implicitly for n = 1..Nt.
+    """Solve D_t^{(k)} u - kappa u_xx + (q(t) + qx(x)) u = F(x, t) + f(t) g(x) implicitly for n = 1..Nt.
 
     At each step n = 1 .. Nt, solves on active nodes:
-        ((w[0] + q[n]) I - L_act) u_act^n
+        ((w[0] + q[n]) I + diag(qx_act) - L_act) u_act^n
             = w[0] u_act^{n-1} - sum_{j=1}^{n-1} w[n-j] (u_act^j - u_act^{j-1})
               + F_act^n + f[n] g_act + b_bc^n.
 
@@ -83,13 +84,14 @@ def forward_solve(
 
     sub = -dl_L
     sup = -du_L
+    d_eff = d_L if qx_act is None else (d_L - qx_act)
 
     for n in range(1, Nt + 1):
         rhs = w[0] * u_prev + F_act[n] + f[n] * g_act + b_bc[n]
         if n > 1:
             rhs -= np.dot(w[n - 1:0:-1], du_hist[:n - 1])
 
-        diag = (w[0] + q[n]) - d_L
+        diag = (w[0] + q[n]) - d_eff
         u_new = thomas_solve(sub, diag, sup, rhs)
 
         du_hist[n - 1] = u_new - u_prev

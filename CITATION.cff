@@ -7,5 +7,5 @@ authors:
     given-names: "Dilshod"
 repository-code: "https://github.com/durdiev15/inverse_pde_solver"
 license: MIT
-version: "0.1.0"
+version: "0.1.1"
 date-released: "2026-12-20"

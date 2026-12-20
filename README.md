@@ -11,13 +11,14 @@
 
 On $(x, t) \in (0, L) \times (0, T]$, `invheat` models the equation
 
-$$D_t^{(k)} u(x, t) - \kappa\,u_{xx}(x, t) + q(t)\,u(x, t) = F(x, t) + f(t)\,g(x), \qquad u(x, 0) = \varphi(x),$$
+$$D_t^{(k)} u(x, t) - \kappa\,u_{xx}(x, t) + \bigl(q(t) + q_x(x)\bigr)\,u(x, t) = F(x, t) + f(t)\,g(x), \qquad u(x, 0) = \varphi(x),$$
 
 where $D_t^{(k)}$ can be a classical time derivative, a Caputo fractional derivative, a mobile/immobile operator, a tempered Caputo derivative, or any custom memory kernel $k(t)$ given as a Python function.
 
 You can mix and match:
+- Unknowns: time-dependent $q(t)$ (`solve_q`), spatially dependent $q_x(x)$ (`solve_qx`), source intensity $f(t)$ (`solve_f`), or both $q(t)$ and $f(t)$ simultaneously (`solve_qf`).
 - Boundary conditions at $x = 0$ and $x = L$: `BC.dirichlet`, `BC.neumann`, and `BC.robin` (with constants, arrays, or time functions).
-- Sensor measurements: pointwise interior temperature (`Observation.point`), weighted spatial integrals (`Observation.integral`), boundary heat fluxes (`Observation.flux_left`, `Observation.flux_right`), boundary temperatures (`Observation.boundary_left`, `Observation.boundary_right`), or custom linear combinations (`Observation.custom`).
+- Sensor measurements: pointwise interior temperature (`Observation.point`), weighted spatial integrals (`Observation.integral`), boundary heat fluxes (`Observation.flux_left`, `Observation.flux_right`), boundary temperatures (`Observation.boundary_left`, `Observation.boundary_right`), final-time spatial snapshots $u(x, T) = h(x)$ (`Observation.final_time`), or custom linear combinations (`Observation.custom`).
 - Optimizers: conjugate gradient (`CG`), `L-BFGS-B` (with optional box bounds), and `least_squares`.
 
 ## Example results

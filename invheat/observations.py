@@ -21,6 +21,7 @@ class Observation:
     - Observation.flux_right(data):         u_x(L, t) = h(t)  (2nd-order one-sided stencil)
     - Observation.boundary_left(data):      u(0, t) = h(t)    (for Neumann/Robin problems)
     - Observation.boundary_right(data):     u(L, t) = h(t)    (for Neumann/Robin problems)
+    - Observation.final_time(data):         u(x, T) = h(x)    (terminal spatial profile at t = T)
     - Observation.custom(c_full, data):     c_full^T u_full^n = h(t_n)
     """
 
@@ -77,8 +78,21 @@ class Observation:
         """Custom discrete observation vector c_full of shape (Nx + 1,)."""
         return cls(kind="custom", data=data, weight=weight, c_custom=np.asarray(c_full, dtype=float))
 
-    def build(self, domain: Domain1D) -> Tuple[np.ndarray, np.ndarray]:
-        """Build the observation vector c_full (Nx + 1,) and target data array h (Nt + 1,)."""
+    @classmethod
+    def final_time(cls, data: ArrayOrFn1D, weight: float = 1.0) -> "Observation":
+        """Final-time spatial observation u(x, T) = h(x) at t = T."""
+        return cls(kind="final_time", data=data, weight=weight)
+
+    def build(self, domain: Domain1D) -> Tuple[Optional[np.ndarray], np.ndarray]:
+        """Build observation operator and target data array h.
+
+        For time-series observations, returns (c_full (Nx + 1,), h_arr (Nt + 1,)).
+        For final_time observations, returns (None, h_space (Nx + 1,)).
+        """
+        if self.kind == "final_time":
+            h_space = domain.eval_space(self.data)
+            return None, h_space
+
         c = np.zeros(domain.Nx + 1, dtype=float)
         dx = domain.dx
 

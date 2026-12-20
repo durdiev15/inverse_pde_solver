@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "invheat"
-version = "0.1.0"
+version = "0.1.1"
 description = "1D nonlocal and classical parabolic direct and inverse heat equation solver using the discrete adjoint method"
 readme = "README.md"
 license = {text = "MIT"}

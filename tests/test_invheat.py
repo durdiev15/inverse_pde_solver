@@ -120,9 +120,68 @@ def test_inverse_solvers():
         print(f"[PASS] Inverse solve_q ({method:13s}): max_err = {max_err:.3e}, nit = {res.nit}")
 
 
+def test_discrete_adjoint_qx():
+    """Verify exact Discrete Adjoint gradient wrt spatial qx(x) with final_time observation."""
+    dom = Domain1D(L=np.pi, T=1.0, Nx=30, Nt=40)
+    ker = Kernel.mobile_immobile(k0=1.0, a=0.7, alpha=0.5)
+    bc_L = BC.robin(a=1.2, b=-1.0, value=lambda t: 0.3 * np.cos(t))
+    bc_R = BC.neumann(value=lambda t: 0.1 * t)
+
+    prob = InverseProblem(
+        dom,
+        kernel=ker,
+        bc_left=bc_L,
+        bc_right=bc_R,
+        phi=lambda x: 1.0 + 0.3 * np.cos(x),
+        F=lambda x, t: 0.4 * (1.0 + t) * (1.0 + 0.2 * np.sin(x)),
+        obs=Observation.final_time(data=lambda x: 1.5 + 0.2 * np.cos(x)),
+        kappa=1.1,
+    )
+    err_qx = prob.check_gradient_qx(
+        qx_test=lambda x: 1.0 + 0.4 * np.sin(x),
+        q_test=0.2,
+        f_test=0.0,
+        eps=1e-6,
+    )
+    assert err_qx < 1e-7, f"Adjoint qx gradient mismatch: err_qx={err_qx}"
+    print(f"[PASS] Exact Discrete Adjoint qx check: rel_err_qx = {err_qx:.3e}")
+
+
+def test_inverse_qx_final_time():
+    """Verify spatial qx(x) recovery from u(x, T) = h(x) with no f(t)*g(x)."""
+    dom = Domain1D(L=np.pi, T=1.0, Nx=50, Nt=100)
+    ker = Kernel.classical(1.0)
+    qx_ex = 1.0 + 0.6 * np.sin(dom.x)
+
+    X_fn = lambda x: 1.0 + 0.4 * np.cos(x)
+    u_T = 2.0 * X_fn(dom.x)
+
+    def F_fn(X, T_grid):
+        qx_grid = 1.0 + 0.6 * np.sin(X)
+        return X_fn(X) + 0.4 * (1.0 + T_grid) * np.cos(X) + qx_grid * (1.0 + T_grid) * X_fn(X)
+
+    prob = InverseProblem(
+        dom,
+        kernel=ker,
+        bc_left=BC.neumann(0.0),
+        bc_right=BC.neumann(0.0),
+        phi=X_fn,
+        F=F_fn,
+        obs=Observation.final_time(data=u_T),
+    )
+    for method in ("CG", "L-BFGS-B", "least_squares"):
+        res = prob.solve_qx(qx0=1.0, Kx=20, reg="H2", reg_alpha=1e-7, method=method, maxiter=300)
+        assert res.qx is not None
+        max_err = np.max(np.abs(res.qx - qx_ex))
+        assert max_err < 2.5e-2, f"solve_qx ({method}) failed accuracy check: max_err={max_err:.3e}"
+        print(f"[PASS] Inverse solve_qx ({method:12s}): max_err = {max_err:.3e}, nit = {res.nit}")
+
+
 if __name__ == "__main__":
     test_custom_kernel_quadrature()
     test_forward_all_bcs()
     test_discrete_adjoint_gradients()
     test_inverse_solvers()
+    test_discrete_adjoint_qx()
+    test_inverse_qx_final_time()
     print("\nAll invheat verification tests passed!")

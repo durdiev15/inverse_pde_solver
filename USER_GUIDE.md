@@ -40,6 +40,7 @@ Every linear spatial measurement $\mathcal{M}[u(\cdot, t_n)] = h(t_n)$ is repres
 * **Left boundary flux (`Observation.flux_left(data)`):** $u_x(0, t) = h(t)$ via 2nd-order stencil $\frac{-3u_0 + 4u_1 - u_2}{2\Delta x}$.
 * **Right boundary flux (`Observation.flux_right(data)`):** $u_x(L, t) = h(t)$ via 2nd-order stencil $\frac{u_{N_x-2} - 4u_{N_x-1} + 3u_{N_x}}{2\Delta x}$.
 * **Boundary temperatures (`Observation.boundary_left(data)`, `Observation.boundary_right(data)`):** $u(0,t) = h(t)$ or $u(L,t) = h(t)$ (useful under Neumann/Robin BCs).
+* **Final-time spatial profile (`Observation.final_time(data)`):** $u(x, T) = h(x)$ at $t = T$ (used to recover spatially dependent $q(x)$ via `solve_qx`).
 * **Custom functional (`Observation.custom(c_full, data)`):** any discrete linear vector $\mathbf{c}_{\text{full}} \in \mathbb{R}^{N_x+1}$.
 
 You may pass a **single `Observation`** (to recover $q(t)$ via `solve_q` or $f(t)$ via `solve_f`) or a **list of `Observation`s** (to recover $q(t)$, $f(t)$, or **both $(q(t), f(t))$ simultaneously** via `solve_qf`).
@@ -68,10 +69,10 @@ invheat/
 ├── domain.py        -> class Domain1D(L, T, Nx, Nt)
 ├── kernels.py       -> class Kernel (.classical, .caputo, .mobile_immobile, .tempered_caputo, .custom)
 ├── bcs.py           -> class BC (.dirichlet, .neumann, .robin) + assemble_spatial_operator()
-├── observations.py  -> class Observation (.point, .integral, .flux_left, .flux_right, .boundary_left/right, .custom)
+├── observations.py  -> class Observation (.point, .integral, .flux_left, .flux_right, .boundary_left/right, .final_time, .custom)
 ├── forward.py       -> thomas_solve(), forward_solve()
-├── adjoint.py       -> adjoint_solve(), gradient_wrt_q(), gradient_wrt_f()
-└── solver.py        -> class InverseProblem (.solve_direct, .solve_q, .solve_f, .solve_qf, .check_gradient)
+├── adjoint.py       -> adjoint_solve(), gradient_wrt_q(), gradient_wrt_qx(), gradient_wrt_f()
+└── solver.py        -> class InverseProblem (.solve_direct, .solve_q, .solve_qx, .solve_f, .solve_qf, .check_gradient, .check_gradient_qx)
                         class InverseResult (dataclass)
 ```
 
@@ -134,5 +135,23 @@ res = prob.solve_qf(q0=0.5, f0=2.0, K=20, reg="H2", reg_alpha=1e-7, method="leas
 ### Verifying Gradients on Any Custom Problem
 ```python
 rel_err_q, rel_err_f = prob.check_gradient(q_test=1.2, f_test=0.8)
-print(f"Adjoint vs FD relative error: q={rel_err_q:.2e}, f={rel_err_f:.2e}")
+print(f"Adjoint vs FD relative error: q(t)={rel_err_q:.2e}, f(t)={rel_err_f:.2e}")
+
+rel_err_qx = prob.check_gradient_qx(qx_test=1.2)
+print(f"Adjoint vs FD relative error: q(x)={rel_err_qx:.2e}")
+```
+
+### Example D: Spatially Dependent $q(x)$ from Terminal Data $u(x, T) = h(x)$ (`examples/ex5_spatial_qx_terminal.py`)
+```python
+prob = InverseProblem(
+    domain=Domain1D(L=np.pi, T=1.0, Nx=60, Nt=150),
+    kernel=Kernel.caputo(alpha=0.6),
+    bc_left=BC.neumann(0.0),
+    bc_right=BC.neumann(0.0),
+    phi=lambda x: 1.0 + 0.4 * np.cos(x),
+    F=F_fn,
+    obs=Observation.final_time(data=h_terminal),
+)
+res = prob.solve_qx(qx0=1.0, Kx=20, reg="H2", reg_alpha=1e-7, method="L-BFGS-B")
+# Recovered spatial coefficient q(x) -> res.qx
 ```
