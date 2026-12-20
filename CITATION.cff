@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use invheat in your research or publications, please cite this software and the accompanying paper (citation details to be added upon publication)."
+title: "invheat: 1D Nonlocal and Parabolic Direct & Inverse PDE Solver"
+type: software
+authors:
+  - family-names: "Durdiev"
+    given-names: "Dilshod"
+repository-code: "https://github.com/durdiev15/inverse_pde_solver"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-20"

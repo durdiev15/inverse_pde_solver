@@ -42,3 +42,10 @@ res = prob.solve_q(q0=1.0, K=20, reg="H2", reg_alpha=1e-7, method="CG")
 ```bash
 python tests/test_invheat.py
 ```
+
+## License & Citation
+
+This project is open-source and licensed under the [MIT License](LICENSE).
+
+If you use `invheat` in academic research, software, or publications, **please cite the accompanying paper** (full bibliographic citation and BibTeX entry will be added here upon publication) as well as this repository (`CITATION.cff`).
+
