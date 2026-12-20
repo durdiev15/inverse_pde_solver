@@ -5,8 +5,37 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "invheat"
 version = "0.1.0"
-description = "1D nonlocal and classical parabolic direct & inverse heat equation solver via Discrete Adjoint"
-readme = "USER_GUIDE.md"
+description = "1D nonlocal and classical parabolic direct and inverse heat equation solver using the discrete adjoint method"
+readme = "README.md"
 license = {text = "MIT"}
+authors = [
+  {name = "Dilshod Durdiev"}
+]
+keywords = [
+  "inverse-problems",
+  "pde",
+  "heat-equation",
+  "fractional-calculus",
+  "adjoint-method",
+  "scientific-computing"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Scientific/Engineering :: Physics"
+]
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.22", "scipy>=1.9"]
+
+[project.urls]
+Homepage = "https://github.com/durdiev15/inverse_pde_solver"
+Repository = "https://github.com/durdiev15/inverse_pde_solver"
+Documentation = "https://github.com/durdiev15/inverse_pde_solver/blob/main/USER_GUIDE.md"
+Issues = "https://github.com/durdiev15/inverse_pde_solver/issues"

@@ -1,51 +1,89 @@
-# `invheat` — Direct & Inverse 1D Nonlocal/Parabolic PDE Solver
+# Inverse heat equation solver (`invheat`)
 
-A modular Python library for solving direct and inverse 1D heat and nonlocal-in-time (fractional Caputo / mobile-immobile / custom memory kernel) PDE problems using **implicit L1 time discretization**, **exact discrete adjoint gradients**, and **Tikhonov regularization** (`L2`, `H1`, `H2`).
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/durdiev15/inverse_pde_solver/blob/main/invheat_tutorial.ipynb)
+[![Tests](https://github.com/durdiev15/inverse_pde_solver/actions/workflows/tests.yml/badge.svg)](https://github.com/durdiev15/inverse_pde_solver/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 
-## Model Equation
+`invheat` is a modular Python package for solving direct and inverse 1D heat equations, including both standard parabolic problems and nonlocal-in-time fractional models. It uses an implicit L1 time scheme, exact discrete adjoint gradients, and Tikhonov regularization (`L2`, `H1`, and `H2`) so you can recover unknown time-dependent coefficients and heat sources from sensor measurements in a few lines of code.
 
-On $(x, t) \in (0, L) \times (0, T]$, `invheat` solves:
+## What this library solves
+
+On $(x, t) \in (0, L) \times (0, T]$, `invheat` models the equation
 
 $$D_t^{(k)} u(x, t) - \kappa\,u_{xx}(x, t) + q(t)\,u(x, t) = F(x, t) + f(t)\,g(x), \qquad u(x, 0) = \varphi(x),$$
 
-with arbitrary linear boundary conditions (`BC.dirichlet`, `BC.neumann`, `BC.robin`) and linear overdetermination sensors (`Observation.point`, `Observation.integral`, `Observation.flux_left`, `Observation.flux_right`, `Observation.boundary_left`, `Observation.boundary_right`, `Observation.custom`).
+where $D_t^{(k)}$ can be a classical time derivative, a Caputo fractional derivative, a mobile/immobile operator, a tempered Caputo derivative, or any custom memory kernel $k(t)$ given as a Python function.
 
-## Repository Structure
+You can mix and match:
+- Boundary conditions at $x = 0$ and $x = L$: `BC.dirichlet`, `BC.neumann`, and `BC.robin` (with constants, arrays, or time functions).
+- Sensor measurements: pointwise interior temperature (`Observation.point`), weighted spatial integrals (`Observation.integral`), boundary heat fluxes (`Observation.flux_left`, `Observation.flux_right`), boundary temperatures (`Observation.boundary_left`, `Observation.boundary_right`), or custom linear combinations (`Observation.custom`).
+- Optimizers: conjugate gradient (`CG`), `L-BFGS-B` (with optional box bounds), and `least_squares`.
 
-- `invheat/` — Core package (`Domain1D`, `Kernel`, `BC`, `Observation`, `forward_solve`, `adjoint_solve`, `InverseProblem`, `InverseResult`)
-- `invheat_tutorial.ipynb` — Class-by-class user guide and 5 analytical PDE benchmarks with embedded plots
-- `USER_GUIDE.md` — Full API reference and mathematical formulation
-- `examples/` — Standalone example scripts
-- `tests/` — Unit and adjoint gradient verification tests
-- `ip1_adjoint_derivations.tex` / `.pdf` — Step-by-step discrete adjoint derivations
+## Example results
 
-## Quick Start
+Recovery of the reaction/heat-capacity coefficient $q(t)$ from a single interior sensor across classical, pure Caputo, and mobile/immobile memory kernels:
+
+![Recovery of q(t) across three memory kernels](assets/kernels_ip1.png)
+
+Simultaneous recovery of two unknown functions, $q(t)$ and $f(t)$, together with the reconstructed temperature field $u(x,t)$ from two boundary heat-flux measurements:
+
+![Simultaneous recovery of q(t), f(t), and u(x,t)](assets/simultaneous_qf.png)
+
+## Installation
+
+Install directly from GitHub:
+
+```bash
+pip install git+https://github.com/durdiev15/inverse_pde_solver.git
+```
+
+Or clone the repository and install in editable mode:
+
+```bash
+git clone https://github.com/durdiev15/inverse_pde_solver.git
+cd inverse_pde_solver
+pip install -e .
+```
+
+To try the interactive guide and all five analytical benchmark problems without installing anything locally, open [the tutorial notebook in Google Colab](https://colab.research.google.com/github/durdiev15/inverse_pde_solver/blob/main/invheat_tutorial.ipynb) and run `!pip install -q git+https://github.com/durdiev15/inverse_pde_solver.git` in the first cell.
+
+## Quick start
 
 ```python
 import numpy as np
 from invheat import Domain1D, Kernel, BC, Observation, InverseProblem
 
 dom = Domain1D(L=np.pi, T=1.0, Nx=60, Nt=200)
+
 prob = InverseProblem(
     domain=dom,
     kernel=Kernel.caputo(alpha=0.5),
     bc_left=BC.dirichlet(0.0),
     bc_right=BC.dirichlet(0.0),
     phi=np.sin(dom.x),
-    obs=Observation.point(x0=0.5 * np.pi, data=...),
+    obs=Observation.point(x0=0.5 * np.pi, data=measured_h),
 )
-res = prob.solve_q(q0=1.0, K=20, reg="H2", reg_alpha=1e-7, method="CG")
+
+result = prob.solve_q(q0=1.0, K=20, reg="H2", reg_alpha=1e-7, method="CG")
 ```
 
-## Running Tests
+## Files in this repository
+
+- `invheat/` — core library (`Domain1D`, `Kernel`, `BC`, `Observation`, `forward_solve`, `adjoint_solve`, `InverseProblem`, `InverseResult`)
+- `invheat_tutorial.ipynb` — step-by-step class user guide and five analytical PDE benchmarks with plots
+- `USER_GUIDE.md` — full reference manual and equations
+- `examples/` — standalone Python scripts for common direct and inverse setups
+- `tests/` — automated checks for quadrature, boundary conditions, discrete adjoint gradients, and inverse solvers
+
+## Running the tests
 
 ```bash
 python tests/test_invheat.py
 ```
 
-## License & Citation
+## License and citation
 
-This project is open-source and licensed under the [MIT License](LICENSE).
+This software is open-source under the [MIT License](LICENSE).
 
-If you use `invheat` in academic research, software, or publications, **please cite the accompanying paper** (full bibliographic citation and BibTeX entry will be added here upon publication) as well as this repository (`CITATION.cff`).
-
+If you use `invheat` in academic work or publications, please cite the accompanying paper (full bibliographic details and BibTeX will be added here once published) as well as this repository via [CITATION.cff](CITATION.cff).
