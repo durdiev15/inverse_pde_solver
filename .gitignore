@@ -10,7 +10,9 @@ dist/
 # Jupyter
 .ipynb_checkpoints/
 
-# LaTeX build artifacts
+# LaTeX sources & build artifacts
+*.tex
+*.pdf
 *.aux
 *.log
 *.out
