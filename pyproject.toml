@@ -39,3 +39,6 @@ Homepage = "https://github.com/durdiev15/inverse_pde_solver"
 Repository = "https://github.com/durdiev15/inverse_pde_solver"
 Documentation = "https://github.com/durdiev15/inverse_pde_solver/blob/main/USER_GUIDE.md"
 Issues = "https://github.com/durdiev15/inverse_pde_solver/issues"
+
+[tool.setuptools]
+packages = ["invheat"]
