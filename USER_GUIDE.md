@@ -8,9 +8,9 @@
 
 On the space-time domain $(x, t) \in (0, L) \times (0, T]$, `invheat` solves direct and inverse problems for
 
-$$D_t^{(k)} u(x, t) - \kappa\,u_{xx}(x, t) + q(t)\,u(x, t) = F(x, t) + f(t)\,g(x),$$
+$$D_t^{(k)} u(x, t) - \kappa\,u_{xx}(x, t) + q(x, t)\,u(x, t) = F(x, t) + f(t)\,g(x),$$
 
-with initial condition $u(x, 0) = \varphi(x)$, constant thermal diffusivity/conductivity $\kappa > 0$, known source $F(x,t)$, and optional separable source $f(t)g(x)$.
+with initial condition $u(x, 0) = \varphi(x)$, constant thermal diffusivity/conductivity $\kappa > 0$, reaction/cooling coefficient $q(x, t)$ (time-dependent $q(t)$ or spatially dependent $q(x)$), known source $F(x,t)$, and optional separable source $f(t)g(x)$.
 
 ### 1.1 Nonlocal Time Operator $D_t^{(k)}$ (`Kernel`)
 The nonlocal time operator is defined by the convolution derivative

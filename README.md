@@ -9,11 +9,14 @@
 
 ## What this library solves
 
-On $(x, t) \in (0, L) \times (0, T]$, `invheat` models the equation
+On $(x, t) \in (0, L) \times (0, T]$, `invheat` solves the general 1D direct and inverse equation
 
-$$D_t^{(k)} u(x, t) - \kappa\,u_{xx}(x, t) + q(x, t)\,u(x, t) = F(x, t) + f(t)\,g(x), \qquad u(x, 0) = \varphi(x),$$
+$$D_t^{(k)} u(x, t) - \kappa\,\frac{\partial^2 u}{\partial x^2}(x, t) + q(x, t)\,u(x, t) = F(x, t) + f(t)\,g(x), \qquad u(x, 0) = \varphi(x),$$
 
-where $q(x, t)$ can depend on time $q(t)$ or on space $q(x)$, and $D_t^{(k)}$ can be a classical time derivative, a Caputo fractional derivative, a mobile/immobile operator, a tempered Caputo derivative, or any custom memory kernel $k(t)$ given as a Python function.
+where:
+- $D_t^{(k)} u(x, t) = \frac{d}{dt}\int_0^t k(t-\tau)\bigl(u(x,\tau) - u(x,0)\bigr)\,d\tau$ is a classical time derivative, a Caputo fractional derivative, a mobile/immobile operator, a tempered Caputo derivative, or any custom memory kernel $k(t)$.
+- $\kappa > 0$ is the thermal diffusivity, $\varphi(x)$ is the initial temperature, and $F(x, t) + f(t)g(x)$ is the heat source.
+- The reaction/cooling coefficient $q(x, t)$ can be specified or recovered as either a time-dependent function $q(t)$ or a spatially dependent function $q(x)$ (or their sum when solving direct problems).
 
 You can mix and match:
 - Unknowns: time-dependent $q(t)$ (`solve_q`), spatially dependent $q(x)$ (`solve_qx`), source intensity $f(t)$ (`solve_f`), or both $q(t)$ and $f(t)$ simultaneously (`solve_qf`).
@@ -30,6 +33,10 @@ Recovery of the reaction/heat-capacity coefficient $q(t)$ from a single interior
 Simultaneous recovery of two unknown functions, $q(t)$ and $f(t)$, together with the reconstructed temperature field $u(x,t)$ from two boundary heat-flux measurements:
 
 ![Simultaneous recovery of q(t), f(t), and u(x,t)](assets/simultaneous_qf.png)
+
+Recovery of a spatially dependent coefficient $q(x)$ and temperature field $u(x, t)$ from a final-time temperature profile $u(x, T) = h(x)$ for a Caputo fractional heat equation ($\alpha = 0.6$, Neumann boundary conditions):
+
+![Spatial q(x) and u(x,t) recovery from u(x,T)](assets/qx_terminal.png)
 
 ## Installation
 
