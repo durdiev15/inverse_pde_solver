@@ -16,6 +16,9 @@ figures/
 # Local experimental battery datasets
 battery_data/
 
+# Local arXiv manuscript submission folder
+arxiv_invheat/
+
 # LaTeX sources & build artifacts
 *.tex
 *.pdf
