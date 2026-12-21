@@ -13,6 +13,9 @@ dist/
 # Generated demo figures
 figures/
 
+# Local experimental battery datasets
+battery_data/
+
 # LaTeX sources & build artifacts
 *.tex
 *.pdf
