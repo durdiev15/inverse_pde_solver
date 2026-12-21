@@ -10,6 +10,9 @@ dist/
 # Jupyter
 .ipynb_checkpoints/
 
+# Generated demo figures
+figures/
+
 # LaTeX sources & build artifacts
 *.tex
 *.pdf

@@ -3,11 +3,27 @@
 import math
 import os
 import sys
+import tempfile
 import numpy as np
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from invheat import BC, Domain1D, InverseProblem, Kernel, Observation
+import matplotlib
+matplotlib.use("Agg")
+
+from invheat import (
+    BC,
+    Domain1D,
+    InverseProblem,
+    Kernel,
+    Observation,
+    plot_coefficient,
+    plot_comparison,
+    plot_convergence,
+    plot_field,
+    plot_observations,
+    plot_summary,
+)
 
 
 def test_custom_kernel_quadrature():
@@ -177,6 +193,42 @@ def test_inverse_qx_final_time():
         print(f"[PASS] Inverse solve_qx ({method:12s}): max_err = {max_err:.3e}, nit = {res.nit}")
 
 
+def test_publication_plotting():
+    """Verify all publication plotting functions and multi-format saving (.pdf, .png, .svg)."""
+    dom = Domain1D(L=np.pi, T=1.0, Nx=30, Nt=60)
+    q_ex = 1.0 + dom.t
+    h_ex = 2.0 * np.exp(-2.0 * dom.t - 0.5 * dom.t**2)
+    X, T_grid = np.meshgrid(dom.x, dom.t)
+    u_ex = np.exp(-2.0 * T_grid - 0.5 * T_grid**2) * np.sin(X)
+
+    prob = InverseProblem(
+        dom,
+        kernel=Kernel.classical(1.0),
+        bc_left=BC.dirichlet(0.0),
+        bc_right=BC.dirichlet(0.0),
+        phi=np.sin(dom.x),
+        obs=Observation.integral(1.0, h_ex),
+    )
+    res = prob.solve_q(q0=1.0, K=12, reg="H2", reg_alpha=1e-7, method="least_squares")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        fig1, _ = plot_coefficient(res, exact=q_ex, save_path=os.path.join(tmp, "coef"), formats=("pdf", "png"), close=True)
+        fig2, _ = plot_comparison(dom.t, [("least_squares", res.q)], exact=q_ex, save_path=os.path.join(tmp, "cmp.svg"), close=True)
+        fig3, _ = plot_observations(res, exact_data=h_ex, save_path=[os.path.join(tmp, "obs.png")], close=True)
+        fig4, _ = plot_field(res, u_exact=u_ex, kind="both", save_path=os.path.join(tmp, "field.png"), close=True)
+        fig5, _ = plot_summary(res, q_exact=q_ex, u_exact=u_ex, save_path=os.path.join(tmp, "summary"), close=True)
+        fig6, _ = plot_convergence([0.2, 0.1, 0.05], [4e-2, 1e-2, 2.5e-3], save_path=os.path.join(tmp, "conv.pdf"), close=True)
+
+        expected = ["coef.pdf", "coef.png", "cmp.svg", "obs.png", "field.png", "summary.pdf", "summary.png", "conv.pdf"]
+        for fname in expected:
+            fpath = os.path.join(tmp, fname)
+            assert os.path.isfile(fpath) and os.path.getsize(fpath) > 500, f"Missing/empty saved figure: {fname}"
+        assert len(fig1.saved_paths) == 2 and len(fig5.saved_paths) == 2
+        assert len(fig2.saved_paths) == 1 and len(fig3.saved_paths) == 1
+        assert len(fig4.saved_paths) == 1 and len(fig6.saved_paths) == 1
+    print(f"[PASS] Publication plotting & multi-format save ({len(expected)} files verified)")
+
+
 if __name__ == "__main__":
     test_custom_kernel_quadrature()
     test_forward_all_bcs()
@@ -184,4 +236,5 @@ if __name__ == "__main__":
     test_inverse_solvers()
     test_discrete_adjoint_qx()
     test_inverse_qx_final_time()
+    test_publication_plotting()
     print("\nAll invheat verification tests passed!")

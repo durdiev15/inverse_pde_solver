@@ -76,13 +76,28 @@ prob = InverseProblem(
 result = prob.solve_q(q0=1.0, K=20, reg="H2", reg_alpha=1e-7, method="CG")
 ```
 
+To create and save a publication-ready summary figure in both vector PDF (for LaTeX) and 300 DPI PNG:
+
+```python
+from invheat import plot_summary
+
+plot_summary(
+    result,
+    q_exact=q_exact,
+    u_exact=u_exact,
+    save_path="figures/summary",
+    formats=("pdf", "png"),
+    dpi=300,
+)
+```
+
 ## Files in this repository
 
-- `invheat/` — core library (`Domain1D`, `Kernel`, `BC`, `Observation`, `forward_solve`, `adjoint_solve`, `InverseProblem`, `InverseResult`)
+- `invheat/` — core library (`Domain1D`, `Kernel`, `BC`, `Observation`, `forward_solve`, `adjoint_solve`, `InverseProblem`, `InverseResult`, `plotting`)
 - `invheat_tutorial.ipynb` — step-by-step class user guide and five analytical PDE benchmarks with plots
 - `USER_GUIDE.md` — full reference manual and equations
-- `examples/` — standalone Python scripts for common direct and inverse setups
-- `tests/` — automated checks for quadrature, boundary conditions, discrete adjoint gradients, and inverse solvers
+- `examples/` — standalone Python scripts for direct, inverse, and plotting setups
+- `tests/` — automated checks for quadrature, boundary conditions, discrete adjoint gradients, inverse solvers, and plotting
 
 ## Running the tests
 

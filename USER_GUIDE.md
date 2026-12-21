@@ -72,6 +72,8 @@ invheat/
 ├── observations.py  -> class Observation (.point, .integral, .flux_left, .flux_right, .boundary_left/right, .final_time, .custom)
 ├── forward.py       -> thomas_solve(), forward_solve()
 ├── adjoint.py       -> adjoint_solve(), gradient_wrt_q(), gradient_wrt_qx(), gradient_wrt_f()
+├── plotting.py      -> publication_style(), plot_coefficient(), plot_comparison(),
+│                       plot_observations(), plot_field(), plot_summary(), plot_convergence()
 └── solver.py        -> class InverseProblem (.solve_direct, .solve_q, .solve_qx, .solve_f, .solve_qf, .check_gradient, .check_gradient_qx)
                         class InverseResult (dataclass)
 ```
@@ -154,4 +156,15 @@ prob = InverseProblem(
 )
 res = prob.solve_qx(qx0=1.0, Kx=20, reg="H2", reg_alpha=1e-7, method="L-BFGS-B")
 # Recovered spatial coefficient q(x) -> res.qx
+```
+
+### Example E: Publication-Quality Plots & Multi-Format Saving (`examples/ex6_publication_plots.py`)
+All plotting helpers accept `save_path`, `formats=("pdf", "png")` (or `.eps`, `.svg`), `dpi=300`, `transparent=False`, `font_size=10.5`, and `use_tex=False`:
+```python
+from invheat import plot_coefficient, plot_comparison, plot_observations, plot_field, plot_summary
+
+plot_coefficient(res, exact=q_exact, save_path="figures/fig1_q", formats=("pdf", "png"), dpi=300)
+plot_observations(res, exact_data=h_exact, save_path="figures/fig2_obs.pdf")
+plot_field(res, u_exact=u_exact, kind="both", save_path="figures/fig3_field.png")
+plot_summary(res, q_exact=q_exact, u_exact=u_exact, save_path="figures/fig4_summary")
 ```

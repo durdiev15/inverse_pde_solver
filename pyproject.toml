@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "invheat"
-version = "0.1.1"
+version = "0.1.2"
 description = "1D nonlocal and classical parabolic direct and inverse heat equation solver using the discrete adjoint method"
 readme = "README.md"
 license = {text = "MIT"}
@@ -32,7 +32,7 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Physics"
 ]
 requires-python = ">=3.9"
-dependencies = ["numpy>=1.22", "scipy>=1.9"]
+dependencies = ["numpy>=1.22", "scipy>=1.9", "matplotlib>=3.6"]
 
 [project.urls]
 Homepage = "https://github.com/durdiev15/inverse_pde_solver"
