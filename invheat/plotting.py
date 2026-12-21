@@ -37,32 +37,33 @@ def _import_plt():
 
 @contextmanager
 def publication_style(
-    font_size: float = 10.5,
+    font_size: float = 22.0,
     serif: bool = True,
     use_tex: bool = False,
+    legend_frame: bool = False,
 ):
     """Context manager applying clean journal-ready Matplotlib typography and axes styling."""
     plt = _import_plt()
     rc: Dict[str, Any] = {
         "font.size": font_size,
-        "axes.titlesize": font_size + 1.0,
-        "axes.labelsize": font_size + 0.5,
-        "xtick.labelsize": font_size - 0.5,
-        "ytick.labelsize": font_size - 0.5,
-        "legend.fontsize": font_size - 1.0,
-        "axes.linewidth": 0.85,
-        "grid.linewidth": 0.55,
+        "axes.titlesize": max(11.0, font_size - 2.0),
+        "axes.labelsize": font_size,
+        "xtick.labelsize": font_size,
+        "ytick.labelsize": font_size,
+        "legend.fontsize": max(9.5, font_size - 7.0),
+        "axes.linewidth": 1.0,
+        "grid.linewidth": 0.6,
         "grid.linestyle": "--",
         "grid.alpha": 0.30,
-        "lines.linewidth": 1.9,
-        "lines.markersize": 5.0,
+        "lines.linewidth": 2.2,
+        "lines.markersize": 5.5,
         "xtick.direction": "in",
         "ytick.direction": "in",
         "xtick.top": True,
         "ytick.right": True,
-        "xtick.major.size": 4.0,
-        "ytick.major.size": 4.0,
-        "legend.frameon": True,
+        "xtick.major.size": 5.0,
+        "ytick.major.size": 5.0,
+        "legend.frameon": bool(legend_frame),
         "legend.framealpha": 0.92,
         "legend.edgecolor": "#cccccc",
         "figure.dpi": 150,
@@ -170,14 +171,14 @@ def _compute_errors(num: np.ndarray, ref: np.ndarray) -> Tuple[float, float]:
     return rel_l2, max_err
 
 
-def _annotate_metrics(ax, rel_l2: float, max_err: float, loc: str = "upper left") -> None:
-    text = f"Rel. $L^2$ err: {rel_l2:.2e}\nMax err: {max_err:.2e}"
+def _annotate_metrics(ax, rel_l2: float, max_err: float, loc: str = "lower right", font_size: float = 14.0) -> None:
+    text = f"$L^2$: {rel_l2:.2e}\nMax: {max_err:.2e}"
     pos = {
-        "upper left": (0.03, 0.96, "left", "top"),
-        "upper right": (0.97, 0.96, "right", "top"),
-        "lower left": (0.03, 0.04, "left", "bottom"),
-        "lower right": (0.97, 0.04, "right", "bottom"),
-    }.get(loc, (0.03, 0.96, "left", "top"))
+        "upper left": (0.04, 0.95, "left", "top"),
+        "upper right": (0.96, 0.95, "right", "top"),
+        "lower left": (0.04, 0.05, "left", "bottom"),
+        "lower right": (0.96, 0.05, "right", "bottom"),
+    }.get(loc, (0.96, 0.05, "right", "bottom"))
     ax.text(
         pos[0],
         pos[1],
@@ -185,8 +186,8 @@ def _annotate_metrics(ax, rel_l2: float, max_err: float, loc: str = "upper left"
         transform=ax.transAxes,
         ha=pos[2],
         va=pos[3],
-        fontsize=8.5,
-        bbox={"boxstyle": "round,pad=0.32", "facecolor": "white", "edgecolor": "#cccccc", "alpha": 0.90},
+        fontsize=font_size,
+        bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": "#cccccc", "alpha": 0.92},
     )
 
 
@@ -228,9 +229,9 @@ def _draw_coefficient_ax(
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     if title:
-        ax.set_title(title)
+        ax.set_title(title, pad=8)
     ax.grid(True)
-    ax.legend(loc="best")
+    ax.legend(loc="best", frameon=False)
 
 
 def plot_coefficient(
@@ -245,8 +246,8 @@ def plot_coefficient(
     markevery: Optional[int] = None,
     show_metrics: bool = True,
     metrics_loc: str = "lower right",
-    figsize: Tuple[float, float] = (5.4, 3.6),
-    font_size: float = 10.5,
+    figsize: Tuple[float, float] = (6.6, 4.6),
+    font_size: float = 22.0,
     use_tex: bool = False,
     save_path: SaveTarget = None,
     formats: Optional[Sequence[str]] = None,
@@ -292,8 +293,8 @@ def plot_comparison(
     ylabel: str = r"$q(t)$",
     title: Optional[str] = None,
     markevery: Optional[int] = None,
-    figsize: Tuple[float, float] = (5.8, 3.8),
-    font_size: float = 10.5,
+    figsize: Tuple[float, float] = (6.8, 4.7),
+    font_size: float = 22.0,
     use_tex: bool = False,
     save_path: SaveTarget = None,
     formats: Optional[Sequence[str]] = None,
@@ -334,9 +335,9 @@ def plot_comparison(
         ax.set_xlabel(xlabel)
         ax.set_ylabel(ylabel)
         if title:
-            ax.set_title(title)
+            ax.set_title(title, pad=8)
         ax.grid(True)
-        ax.legend(loc="best")
+        ax.legend(loc="best", frameon=False)
         fig.tight_layout()
         _save_and_finalize(
             plt, fig, save_path=save_path, formats=formats, dpi=dpi,
@@ -352,8 +353,8 @@ def plot_observations(
     xlabel: Optional[str] = None,
     ylabel: str = r"Sensor value $h$",
     title: Optional[str] = None,
-    figsize: Tuple[float, float] = (5.8, 4.4),
-    font_size: float = 10.5,
+    figsize: Tuple[float, float] = (6.8, 5.2),
+    font_size: float = 22.0,
     use_tex: bool = False,
     save_path: SaveTarget = None,
     formats: Optional[Sequence[str]] = None,
@@ -388,7 +389,7 @@ def plot_observations(
         if title:
             ax_top.set_title(title)
         ax_top.grid(True)
-        ax_top.legend(loc="best")
+        ax_top.legend(loc="best", frameon=False)
 
         residual = pred - data
         ax_bot.axhline(0.0, color="#000000", linewidth=0.8, linestyle="-")
@@ -448,9 +449,16 @@ def _draw_field_slices(
 
     ax.set_xlabel(r"$x$")
     ax.set_ylabel(r"$u(x, t)$")
-    ax.set_title(title or r"Temperature field $u(x, t)$")
+    ax.set_title(title or r"Temperature field $u(x, t)$", pad=8)
     ax.grid(True)
-    ax.legend(ncol=2 if u_ex_arr is not None else 1, fontsize=8.0, loc="best")
+    ax.legend(
+        ncol=2 if u_ex_arr is not None else 1,
+        fontsize=13.0,
+        frameon=False,
+        loc="best",
+        columnspacing=0.8,
+        handletextpad=0.35,
+    )
 
 
 def plot_field(
@@ -461,7 +469,7 @@ def plot_field(
     cmap: str = "inferno",
     title: Optional[str] = None,
     figsize: Optional[Tuple[float, float]] = None,
-    font_size: float = 10.5,
+    font_size: float = 22.0,
     use_tex: bool = False,
     save_path: SaveTarget = None,
     formats: Optional[Sequence[str]] = None,
@@ -478,34 +486,34 @@ def plot_field(
 
     with publication_style(font_size=font_size, use_tex=use_tex) as plt:
         if kind_l == "slices":
-            fig, ax = plt.subplots(figsize=figsize or (5.8, 3.8))
+            fig, ax = plt.subplots(figsize=figsize or (6.8, 4.7))
             _draw_field_slices(ax, result.x, result.t, result.u, u_ex_arr, times, title)
             axes_out = ax
         elif kind_l == "heatmap":
             ncols = 2 if u_ex_arr is not None else 1
-            fig, axes = plt.subplots(1, ncols, figsize=figsize or (5.2 * ncols, 3.8))
+            fig, axes = plt.subplots(1, ncols, figsize=figsize or (6.2 * ncols, 4.7))
             ax0 = axes[0] if ncols == 2 else axes
             im0 = ax0.pcolormesh(result.x, result.t, result.u, shading="auto", cmap=cmap)
             fig.colorbar(im0, ax=ax0, label=r"$u(x, t)$")
             ax0.set_xlabel(r"$x$")
             ax0.set_ylabel(r"$t$")
-            ax0.set_title(title or r"Reconstructed $u(x, t)$")
+            ax0.set_title(title or r"Reconstructed $u(x, t)$", pad=8)
             if u_ex_arr is not None:
                 ax1 = axes[1]
                 im1 = ax1.pcolormesh(result.x, result.t, np.abs(result.u - u_ex_arr), shading="auto", cmap="magma")
                 fig.colorbar(im1, ax=ax1, label=r"$|u - u_{\mathrm{exact}}|$")
                 ax1.set_xlabel(r"$x$")
                 ax1.set_ylabel(r"$t$")
-                ax1.set_title(r"Pointwise absolute error")
+                ax1.set_title(r"Pointwise absolute error", pad=8)
             axes_out = axes
         else:
-            fig, (ax0, ax1) = plt.subplots(1, 2, figsize=figsize or (11.2, 3.9))
+            fig, (ax0, ax1) = plt.subplots(1, 2, figsize=figsize or (13.4, 4.8))
             _draw_field_slices(ax0, result.x, result.t, result.u, u_ex_arr, times, title)
             im = ax1.pcolormesh(result.x, result.t, result.u, shading="auto", cmap=cmap)
             fig.colorbar(im, ax=ax1, label=r"$u(x, t)$")
             ax1.set_xlabel(r"$x$")
             ax1.set_ylabel(r"$t$")
-            ax1.set_title(r"Space-time evolution $u(x, t)$")
+            ax1.set_title(r"Space-time evolution $u(x, t)$", pad=8)
             axes_out = (ax0, ax1)
 
         fig.tight_layout()
@@ -524,7 +532,7 @@ def plot_summary(
     u_exact=None,
     times: Sequence[float] = (0.0, 0.5, 1.0),
     figsize: Optional[Tuple[float, float]] = None,
-    font_size: float = 10.5,
+    font_size: float = 22.0,
     use_tex: bool = False,
     save_path: SaveTarget = None,
     formats: Optional[Sequence[str]] = None,
@@ -549,7 +557,7 @@ def plot_summary(
     ncols = (1 if include_obs else 0) + len(panels) + 1
 
     with publication_style(font_size=font_size, use_tex=use_tex) as plt:
-        fig, axes = plt.subplots(1, ncols, figsize=figsize or (4.7 * ncols, 3.7))
+        fig, axes = plt.subplots(1, ncols, figsize=figsize or (5.6 * ncols, 4.7))
         if ncols == 1:
             axes = [axes]
         ax_i = 0
@@ -561,13 +569,13 @@ def plot_summary(
             is_sp = pred.shape == result.x.shape and pred.shape != result.t.shape
             g = result.x if is_sp else result.t
             st = max(1, len(g) // 35)
-            ax.plot(g[::st], data[::st], "o", color="#666666", markersize=3.6, label="Measured")
-            ax.plot(g, pred, color=PUB_COLORS[0], linewidth=1.9, label="Model fit")
+            ax.plot(g[::st], data[::st], "o", color="#666666", markersize=4.2, label="Measured")
+            ax.plot(g, pred, color=PUB_COLORS[0], linewidth=2.2, label="Model fit")
             ax.set_xlabel(r"$x$" if is_sp else r"$t$")
             ax.set_ylabel("Observation")
-            ax.set_title("Sensor data fit")
+            ax.set_title("Sensor data fit", pad=8)
             ax.grid(True)
-            ax.legend(loc="best")
+            ax.legend(loc="best", frameon=False)
 
         for _, g, val, ex_arr, xl, yl, ttl in panels:
             _draw_coefficient_ax(
@@ -602,8 +610,8 @@ def plot_convergence(
     xlabel: str = r"Grid step ($\Delta x$ or $\Delta t$)",
     ylabel: str = r"Error",
     title: str = "Convergence order",
-    figsize: Tuple[float, float] = (5.4, 3.8),
-    font_size: float = 10.5,
+    figsize: Tuple[float, float] = (6.6, 4.7),
+    font_size: float = 22.0,
     use_tex: bool = False,
     save_path: SaveTarget = None,
     formats: Optional[Sequence[str]] = None,
@@ -646,9 +654,9 @@ def plot_convergence(
         ax.set_xlabel(xlabel)
         ax.set_ylabel(ylabel)
         if title:
-            ax.set_title(title)
+            ax.set_title(title, pad=8)
         ax.grid(True, which="both")
-        ax.legend(loc="best")
+        ax.legend(loc="best", frameon=False)
         fig.tight_layout()
         _save_and_finalize(
             plt, fig, save_path=save_path, formats=formats, dpi=dpi,

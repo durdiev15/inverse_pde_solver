@@ -159,7 +159,7 @@ res = prob.solve_qx(qx0=1.0, Kx=20, reg="H2", reg_alpha=1e-7, method="L-BFGS-B")
 ```
 
 ### Example E: Publication-Quality Plots & Multi-Format Saving (`examples/ex6_publication_plots.py`)
-All plotting helpers accept `save_path`, `formats=("pdf", "png")` (or `.eps`, `.svg`), `dpi=300`, `transparent=False`, `font_size=10.5`, and `use_tex=False`:
+All plotting helpers default to 22pt publication typography (`font_size=22.0`, frameless legends, inward ticks, STIX serif math) and accept `save_path`, `formats=("pdf", "png")` (or `.eps`, `.svg`), `dpi=300`, `transparent=False`, and `use_tex=False`:
 ```python
 from invheat import plot_coefficient, plot_comparison, plot_observations, plot_field, plot_summary
 
